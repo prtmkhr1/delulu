@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Subi! - Page 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background: #000;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .page.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* Page 4 CSS */
+        #page4 {
+            background: transparent;
+            flex-direction: column;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+        .date-container {
+            text-align: center;
+            padding: 60px 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            max-width: 750px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .date-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #e0e0e0;
+            letter-spacing: 2px;
+        }
+        .date-box {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 35px 0;
+            letter-spacing: 3px;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        .gregorian-date {
+            font-size: 2rem;
+            color: #ffd43b;
+            margin-top: -20px;
+            margin-bottom: 40px;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(240, 147, 251, 0.4)); }
+            to { filter: drop-shadow(0 0 25px rgba(245, 87, 108, 0.6)); }
+        }
+        .question {
+            font-size: 1.6rem;
+            margin: 35px 0;
+            line-height: 1.8;
+            font-weight: 300;
+            color: #e0e0e0;
+        }
+        .funny-text {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fd79a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 25px 0;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+        .next-btn {
+            padding: 18px 50px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="backgroundCanvas"></canvas>
+    <div class="page active" id="page4">
+        <div class="date-container">
+            <div class="date-title">On This Special Day</div>
+            <div class="date-box">Magh 16, 2082</div>
+            <div class="gregorian-date">(January 30, 2026)</div>
+            <div class="question">
+                On this day, whose birthday do you know?
+            </div>
+            <div class="funny-text">
+                Today a monkey/donkey took birth<br>
+                who is very ugly...
+            </div>
+            <div class="question" style="margin-top: 50px;">
+                Do you want to know her name?
+            </div>
+            <button class="next-btn" onclick="window.location.href='page5.html'">
+                Reveal The Name
+            </button>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('backgroundCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        function drawBackground() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            requestAnimationFrame(drawBackground);
+        }
+        drawBackground();
+        createStars();
+        createParticles();
+        function createStars() {
+            for (let i = 0; i < 120; i++) { // More stars
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(star);
+            }
+        }
+        function createParticles() {
+            const colors = ['rgba(102, 126, 234, 0.6)', 'rgba(118, 75, 162, 0.6)', 'rgba(240, 147, 251, 0.6)', 'rgba(245, 87, 108, 0.6)'];
+            for (let i = 0; i < 25; i++) { // More particles
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                document.body.appendChild(particle);
+            }
+        }
+    </script>
+</body>
+</html>

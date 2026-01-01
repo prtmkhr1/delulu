@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Verification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-family: 'Share Tech Mono', monospace;
+            padding: 20px 0;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .security-container {
+            text-align: center;
+            padding: clamp(40px, 8vw, 70px) clamp(30px, 6vw, 60px);
+            max-width: 850px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+            animation: fadeIn 0.8s ease;
+            margin: 20px auto;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .security-badge {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            border: 3px solid #ff0080;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            animation: rotateBadge 3s linear infinite;
+            box-shadow: 0 0 40px rgba(255, 0, 128, 0.4);
+            background: rgba(255, 0, 128, 0.05);
+        }
+        
+        @keyframes rotateBadge {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .security-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            color: #ff0080;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 0, 128, 0.6);
+        }
+        
+        .security-subtitle {
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.9rem, 2.3vw, 1.1rem);
+            color: #888;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+        
+        .alert-box {
+            background: rgba(255, 255, 0, 0.08);
+            border: 2px solid #ffff00;
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin: 30px auto;
+            max-width: 650px;
+            animation: alertPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes alertPulse {
+            0%, 100% { 
+                border-color: #ffff00;
+                box-shadow: 0 0 20px rgba(255, 255, 0, 0.3);
+            }
+            50% { 
+                border-color: #ff8800;
+                box-shadow: 0 0 35px rgba(255, 255, 0, 0.5);
+            }
+        }
+        
+        .alert-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            animation: warningBlink 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes warningBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        .alert-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            color: #ffff00;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+        
+        .alert-text {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: #e0e0e0;
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+        
+        .identity-verification {
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+        }
+        
+        .verification-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+            color: #00ff00;
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        .verification-question {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: #b0b0b0;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .name-input-container {
+            margin: 25px 0;
+        }
+        
+        .name-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 18px 25px;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            font-family: 'Orbitron', sans-serif;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            color: #00ff00;
+            text-align: center;
+            letter-spacing: 3px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+        
+        .name-input:focus {
+            border-color: #00ff00;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.5);
+            background: rgba(0, 255, 0, 0.05);
+        }
+        
+        .name-input::placeholder {
+            color: rgba(0, 255, 0, 0.4);
+            letter-spacing: 2px;
+        }
+        
+        .hint-text {
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.85rem, 2.2vw, 1rem);
+            color: #888;
+            margin-top: 15px;
+            font-style: italic;
+        }
+        
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff4444;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            color: #ff4444;
+            font-size: clamp(0.95rem, 2.3vw, 1.1rem);
+            display: none;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .verify-btn, .cancel-btn {
+            padding: 18px 50px;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            border: 2px solid;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            text-transform: uppercase;
+            position: relative;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        .verify-btn {
+            border-color: #00ff00;
+            color: #00ff00;
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.3);
+            animation: confirmPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes confirmPulse {
+            0%, 100% { 
+                box-shadow: 0 0 25px rgba(0, 255, 0, 0.3);
+            }
+            50% { 
+                box-shadow: 0 0 45px rgba(0, 255, 0, 0.6);
+            }
+        }
+        
+        .verify-btn:hover {
+            background: rgba(0, 255, 0, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 255, 0, 0.8);
+        }
+        
+        .verify-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            animation: none;
+        }
+        
+        .cancel-btn {
+            border-color: #ff4444;
+            color: #ff4444;
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.3);
+        }
+        
+        .cancel-btn:hover {
+            background: rgba(255, 68, 68, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(255, 68, 68, 0.6);
+        }
+        
+        @media (max-width: 768px) {
+            .security-container {
+                padding: 40px 25px;
+            }
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            .verify-btn, .cancel-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            .name-input {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="backgroundCanvas"></canvas>
+    
+    <div class="security-container">
+        <div class="security-badge">🔐</div>
+        <div class="security-title">Identity Verification</div>
+        <div class="security-subtitle">LEVEL 2 AUTHENTICATION REQUIRED</div>
+        
+        <div class="alert-box">
+            <div class="alert-icon"></div>
+            <div class="alert-title">IDENTITY CONFIRMATION NEEDED</div>
+            <div class="alert-text">
+                To ensure authorized access, you must verify your identity by providing the correct name that Prabesh calls you.
+            </div>
+        </div>
+        
+        <div class="identity-verification">
+            <div class="verification-label">🔍 IDENTITY VERIFICATION</div>
+            <div class="verification-question">
+                What name does Prabesh call you?<br>
+                (Enter exactly as he calls you)
+            </div>
+            
+            <div class="name-input-container">
+                <input 
+                    type="text" 
+                    id="nameInput" 
+                    class="name-input" 
+                    placeholder="Enter name..."
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <div class="hint-text"> Hint: Think about how he addresses you</div>
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                ❌ Incorrect name! Access denied. Please try again.
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="verify-btn" id="verifyBtn" onclick="verifyIdentity()">
+                ✓ Verify & Proceed
+            </button>
+            <button class="cancel-btn" onclick="window.location.href='index.html'">
+                ✕ Go Back
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('backgroundCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Matrix effect
+        const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const fontSize = 16;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = [];
+        
+        function initDrops() {
+            columns = Math.floor(canvas.width / fontSize);
+            drops = [];
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * -canvas.height / fontSize;
+            }
+        }
+        
+        initDrops();
+        window.addEventListener('resize', initDrops);
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const colorChoice = Math.random();
+                if (colorChoice < 0.5) {
+                    ctx.fillStyle = 'rgba(0, 255, 0, 0.15)';
+                } else if (colorChoice < 0.8) {
+                    ctx.fillStyle = 'rgba(255, 0, 128, 0.15)';
+                } else {
+                    ctx.fillStyle = 'rgba(255, 255, 0, 0.15)';
+                }
+                
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                const x = i * fontSize;
+                const y = drops[i] * fontSize;
+                
+                ctx.fillText(text, x, y);
+                
+                if (y > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 50);
+        
+        // Name verification logic
+        const nameInput = document.getElementById('nameInput');
+        const errorMessage = document.getElementById('errorMessage');
+        const verifyBtn = document.getElementById('verifyBtn');
+        
+        // Allow Enter key to submit
+        nameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyIdentity();
+            }
+        });
+        
+        function verifyIdentity() {
+            const inputName = nameInput.value.trim();
+            
+            // Check if input is empty
+            if (inputName === '') {
+                showError();
+                return;
+            }
+            
+            // Check if name matches (case insensitive)
+            if (inputName.toLowerCase() === 'subi') {
+                // Correct name - proceed to next page
+                successAnimation();
+                setTimeout(() => {
+                    window.location.href = 'page3.html';
+                }, 1000);
+            } else {
+                // Incorrect name - show error
+                showError();
+            }
+        }
+        
+        function showError() {
+            errorMessage.classList.add('show');
+            nameInput.style.borderColor = '#ff4444';
+            nameInput.style.boxShadow = '0 0 30px rgba(255, 68, 68, 0.6)';
+            
+            // Shake the input
+            nameInput.style.animation = 'shake 0.5s ease';
+            
+            setTimeout(() => {
+                errorMessage.classList.remove('show');
+                nameInput.style.borderColor = '#00ff00';
+                nameInput.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.2)';
+                nameInput.style.animation = '';
+                nameInput.value = '';
+                nameInput.focus();
+            }, 2000);
+        }
+        
+        function successAnimation() {
+            nameInput.style.borderColor = '#00ff00';
+            nameInput.style.boxShadow = '0 0 50px rgba(0, 255, 0, 0.9)';
+            nameInput.style.background = 'rgba(0, 255, 0, 0.2)';
+            verifyBtn.textContent = '✓ ACCESS GRANTED';
+            verifyBtn.style.background = '#00ff00';
+            verifyBtn.style.color = '#000';
+        }
+    </script>
+</body>
+</html>
